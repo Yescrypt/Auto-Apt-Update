@@ -1,4 +1,4 @@
-<img width="1024" height="434" alt="image" src="https://github.com/user-attachments/assets/54a83f02-d282-4e55-b347-5ed4b3c2f8c1" />
+<img width="1024" height="434" alt="image" src="https://github.com/user-attachments/assets/cacbb0a6-2590-408b-9c81-21213a5e7cf0" />
 
 
 <h1 align="center">🚀 Auto-APT-Update</h1>
