@@ -5,6 +5,7 @@
 #  - Disk bo'sh joy tekshiruvi (yangilashdan oldin)
 #  - Desktop notification (DBus orqali)
 #  - Log tozalash: 5 kundan eski qatorlar avtomatik o'chiriladi
+#  - systemd journal: 5 kundan eski keraksiz yozuvlar tozalanadi
 #  - Har soatda cron orqali avtomatik ishlaydi
 #  - Monitor: notification tugmasini bosganda logni ochadi
 #
@@ -252,6 +253,15 @@ run_snap() {
     echo "$count"
 }
 
+# ── Keraksiz cache/log tozalash (faqat eskirgan, xavfsiz qismlar) ─
+cleanup_cache() {
+    # systemd journal: faqat LOG_MAX_DAYS kundan eski yozuvlar o'chadi
+    if command -v journalctl &>/dev/null; then
+        journalctl --vacuum-time="${LOG_MAX_DAYS}d" 2>&1 | tee -a "$LOG_FILE" > /dev/null || true
+        log "🧹 Journal: ${LOG_MAX_DAYS} kundan eski yozuvlar tozalandi."
+    fi
+}
+
 # ── Xavfsizlik patch hisoboti ─────────────────────────────────
 security_count() {
     local raw n
@@ -279,6 +289,8 @@ SEC=$(security_count)
 APT_COUNT=$(run_apt)
 FLATPAK_COUNT=$(run_flatpak)
 SNAP_COUNT=$(run_snap)
+
+cleanup_cache
 
 TIMESTAMP=$(date '+%H:%M:%S')
 MSG=""
@@ -410,7 +422,7 @@ echo "  📌 Cron:     Har soatda  →  $SCRIPT_PATH"
 echo "  📋 Log:      tail -f $LOG_FILE"
 echo "  🔔 Monitor:  $MONITOR_SCRIPT"
 echo "  💾 Min disk: ${MIN_FREE_DISK_MB} MB"
-echo "  🧹 Log:      ${LOG_MAX_DAYS} kundan eski yozuvlar o'chiriladi"
+echo "  🧹 Log:      ${LOG_MAX_DAYS} kundan eski yozuvlar o'chiriladi (apt log + journal)"
 echo ""
 echo "  🧪 Sinab ko'rish: sudo $SCRIPT_PATH"
 echo ""
